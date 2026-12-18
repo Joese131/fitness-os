@@ -182,7 +182,7 @@ main { flex: 1; min-width: 0; }
 /* Formulaires */
 label.f { display: block; font-size: .78rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
 .field { margin-bottom: 12px; }
-input[type=text], input[type=number], input[type=date], input[type=search], input[type=time], select, textarea {
+input[type=text], input[type=url], input[type=number], input[type=date], input[type=search], input[type=time], select, textarea {
   width: 100%; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px; min-height: 44px; font-size: 16px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 textarea { min-height: 80px; resize: vertical; }
@@ -374,6 +374,24 @@ details.acc .acc-body { padding-bottom: 14px; color: var(--text-2); font-size: .
 .illu-thumb svg { width: 100%; height: 100%; display: block; }
 .illu-box { background: radial-gradient(120% 120% at 50% 0%, #151a26, #0c0f15); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; overflow: hidden; }
 .illu-box svg { display: block; width: 100%; height: auto; }
+.illu-thumb.img { background: #0e1118; }
+.illu-thumb.img img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
+.illu-box.img { cursor: pointer; padding: 8px 8px 6px; }
+.illu-frames { position: relative; aspect-ratio: 4 / 3; }
+.illu-frames img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.illu-frames .f1 { animation: illuA 3.4s ease-in-out infinite; }
+.illu-frames .f2 { animation: illuB 3.4s ease-in-out infinite; }
+.illu-cap { display: flex; justify-content: center; position: relative; height: 18px; font-size: .78rem; color: var(--muted); }
+.illu-cap span { position: absolute; }
+.illu-cap .c1 { animation: illuA 3.4s ease-in-out infinite; }
+.illu-cap .c2 { animation: illuB 3.4s ease-in-out infinite; }
+@keyframes illuA { 0%, 40% { opacity: 1 } 50%, 90% { opacity: 0 } 100% { opacity: 1 } }
+@keyframes illuB { 0%, 40% { opacity: 0 } 50%, 90% { opacity: 1 } 100% { opacity: 0 } }
+.illu-box.split .illu-frames { aspect-ratio: 8 / 3; }
+.illu-box.split .illu-frames img { width: 50%; animation: none; opacity: 1; }
+.illu-box.split .illu-frames .f2 { left: 50%; }
+.illu-box.split .illu-cap span { position: static; animation: none; opacity: 1; flex: 1; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .illu-frames .f1, .illu-frames .f2, .illu-cap span { animation-duration: 8s; } }
 .verdict { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; border: 1px solid; }
 .verdict.up { background: rgba(12,163,12,.14); border-color: rgba(60,207,106,.5); color: #7ee29b; }
 .verdict.reps { background: rgba(79,140,255,.13); border-color: rgba(79,140,255,.45); color: #a9c6ff; }
@@ -395,6 +413,19 @@ body.sheet-open .toast.on { transform: translateX(-50%) translateY(0); }
 .scan-cam.off { aspect-ratio: auto; min-height: 0; background: var(--surface-2); border: 1px solid var(--line); }
 .scan-cam.off video, .scan-cam.off .scan-frame { display: none; }
 .scan-cam.off .scan-msg { position: static; color: var(--text-2); text-shadow: none; padding: 14px; }
+
+/* Cycles */
+.cy-bar { display: flex; gap: 4px; margin: 12px 0 4px; }
+.cy-seg { flex: 1; height: 6px; border-radius: 3px; background: #232a3a; }
+.cy-seg.v { background: #2a2440; }
+.cy-seg.done { background: var(--accent); opacity: .55; }
+.cy-seg.now { background: var(--accent); box-shadow: 0 0 10px -2px var(--accent-glow); }
+.cy-seg.v.done, .cy-seg.v.now { background: #8b7bff; }
+/* Étapes numérotées */
+ol.steps { margin: 6px 0 8px; padding-left: 20px; color: var(--text-2); font-size: .9rem; }
+ol.steps li { margin: 5px 0; }
+.btn.icon-only { padding-left: 9px; padding-right: 9px; }
+.btn.icon-only svg { display: block; }
 
 </style>
 </head>
@@ -421,6 +452,8 @@ body.sheet-open .toast.on { transform: translateX(-50%) translateY(0); }
 <div class="rest-bar hidden" id="rest-bar" aria-live="polite"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
+const ILL_IMG = {"leg_press": {"n": "", "src": "Leg Press"}, "hack_squat": {"n": "", "src": "Hack Squat: Machine"}, "goblet_squat": {"n": "Illustration avec deux haltères le long du corps : en goblet, tiens un seul haltère contre la poitrine.", "src": "Squats: Dumbbells"}, "bulgarian": {"n": "Illustration avec une barre : fais-le avec un haltère dans chaque main.", "src": "One Leg Squat with Barbell"}, "walking_lunge": {"n": "", "src": "Lunges: Dumbbell (Walking)"}, "step_up": {"n": "", "src": "Step Ups: Dumbbell"}, "leg_ext": {"n": "", "src": "Leg Extensions"}, "rdl_db": {"n": "", "src": "Dead Lifts: Dumbbell"}, "rdl_bb": {"n": "", "src": "Romanian Dead Lift"}, "leg_curl_seated": {"n": "", "src": "Seated Leg Curl"}, "leg_curl_lying": {"n": "", "src": "Lying Leg Curl Machine"}, "hip_abd": {"n": "", "src": "Thigh Abductor"}, "cable_kickback": {"n": "", "src": "One Legged Cable Kickback"}, "calf_standing": {"n": "", "src": "Standing Calf Raises using Machine"}, "calf_press": {"n": "", "src": "Calves Press on Leg Machine"}, "calf_seated": {"n": "", "src": "Seated Calf Raise using Machine"}, "cable_row": {"n": "Utilise une poignée en V (prise neutre), comme sur l’illustration.", "src": "Seated Cable Rows"}, "db_row": {"n": "Garde le coude près du corps et tire vers la hanche.", "src": "Rear Deltoid Row Dumbbell"}, "pulldown_neutral": {"n": "", "src": "Pull Down: V Bar "}, "straight_arm": {"n": "", "src": "Straight Arm Push Down"}, "pullup": {"n": "", "src": "Narrow Parallel Grip Chin-ups"}, "shrug_db": {"n": "", "src": "Shoulder Shrugs: Dumbbell"}, "chest_press_machine": {"n": "Sur ta machine, prends les poignées verticales (prise neutre) si elles existent.", "src": "Bench Press: Machine"}, "db_press_neutral": {"n": "Illustration sur banc incliné : fais-le sur banc plat ou très légèrement incliné, paumes face à face.", "src": "Bench Press: Dumbbell (Incline, Hammer Grip)"}, "pushup_incline": {"n": "Illustration au sol : pose les mains sur un banc pour la version inclinée.", "src": "Push Up: Body Weight"}, "ez_curl": {"n": "", "src": "EZ Bar Curl with Barbell"}, "db_curl": {"n": "", "src": "Alternating Bicep Curl with Dumbbell"}, "hammer_curl": {"n": "", "src": "Biceps Curl: Dumbbell (Hammer)"}, "preacher_curl": {"n": "", "src": "Preacher Curl: Machine"}, "cable_curl": {"n": "", "src": "Standing Biceps Curl with Cable"}, "concentration_curl": {"n": "", "src": "Concentration Curls with Dumbbell"}, "incline_curl": {"n": "", "src": "Alternating Incline Curl with Dumbbell"}, "rope_pushdown": {"n": "", "src": "Triceps Pushdown: Cable (Rope)"}, "bar_pushdown": {"n": "", "src": "Triceps Pushdown: Cable (V-Bar)"}, "single_pushdown": {"n": "", "src": "One Arm Tricep Extension with Cable"}, "cross_pushdown": {"n": "Version croisée : règle la poulie du côté opposé et tire en diagonale vers la hanche.", "src": "One Arm Tricep Extension with Cable"}, "kickback_tri": {"n": "", "src": "Triceps Kickback with Dumbbell"}, "skullcrusher": {"n": "", "src": "Lying Triceps Press with Barbell"}, "cable_crunch": {"n": "À genoux face à la poulie, corde tenue près de la tête.", "src": "Seated Ab Crunch with Cable"}, "reverse_crunch": {"n": "", "src": "Bent Knee Hip Raise"}};
+
 /* ============================================================
    FITNESS OS — Données de référence (exercices, programme,
    aliments, fast-food, recettes, références)
@@ -631,9 +664,9 @@ const DEFAULT_PROGRAM = [
       { id: 'rdl_db', sets: 3, lo: 8, hi: 12, rir: 2, rest: 120 },
       { id: 'hack_squat', sets: 3, lo: 10, hi: 12, rir: 2, rest: 120 },
       { id: 'hip_abd', sets: 3, lo: 12, hi: 20, rir: 1, rest: 75 },
-      { id: 'leg_curl_lying', sets: 2, lo: 10, hi: 15, rir: 1, rest: 90 },
+      { id: 'leg_curl_seated', sets: 2, lo: 10, hi: 15, rir: 1, rest: 90 },
       { id: 'reverse_crunch', sets: 3, lo: 10, hi: 15, rir: 2, rest: 60 },
-      { id: 'calf_seated', sets: 2, lo: 12, hi: 20, rir: 1, rest: 75 }
+      { id: 'calf_standing', sets: 2, lo: 12, hi: 20, rir: 1, rest: 75 }
     ] },
   { id: 'D', name: 'Haut du corps B', sub: 'Dos & bras', day: 7, optional: false,
     warmup: '5 min de vélo, mouvements de bras sans charge, 2 séries d’approche légères au rowing haltère.',
@@ -897,6 +930,16 @@ const DEFAULT_MEALPLAN = {
 
 /* ---------- Références ---------- */
 const REFERENCES = [
+  { t: 'Maeo S et al. (2021). Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths. Med Sci Sports Exerc 53(4).', u: 'https://doi.org/10.1249/MSS.0000000000002523', use: 'Leg curl assis : environ 1,5 fois plus de croissance des ischios qu\u2019allongé (+14 % contre +9 %).' },
+  { t: 'Kinoshita M et al. (2023). Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training. Front Physiol 14:1272106.', u: 'https://doi.org/10.3389/fphys.2023.1272106', use: 'Mollets debout : les jumeaux grossissent nettement plus qu\u2019assis.' },
+  { t: 'Kinoshita M et al. (2026). Hypertrophic Effects of Single- versus Multi-Joint Exercise: A Direct Comparison between Knee Extension and Leg Press. Med Sci Sports Exerc 58(7).', u: 'https://doi.org/10.1249/MSS.0000000000003957', use: 'Presse et leg extension se complètent : la presse fait aussi grossir les fessiers, seul le leg extension développe le droit fémoral.' },
+  { t: 'Larsen S et al. (2025). The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise. J Sports Sci 43(2).', u: 'https://doi.org/10.1080/02640414.2024.2444713', use: 'Dossier du leg extension incliné : plus de croissance du droit fémoral.' },
+  { t: 'Maeo S et al. (2023). Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position. Eur J Sport Sci 23(7).', u: 'https://doi.org/10.1080/17461391.2022.2100279', use: 'Extension au-dessus de la tête plus efficace, mais exclue ici à cause de l\u2019épaule.' },
+  { t: 'Kassiano W et al. (2022). Does Varying Resistance Exercises Promote Superior Muscle Hypertrophy and Strength Gains? A Systematic Review. J Strength Cond Res 36(6).', u: 'https://doi.org/10.1519/JSC.0000000000004258', use: 'Changer d\u2019exercice trop souvent n\u2019aide pas : variation planifiée en fin de cycle.' },
+  { t: 'Coleman M et al. (2024). Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ 12:e16777.', u: 'https://doi.org/10.7717/peerj.16777', use: 'Une semaine allégée systématique n\u2019apporte pas plus de muscle : seulement si la fatigue s\u2019accumule.' },
+  { t: 'Plotkin DL et al. (2023). Hip thrust and back squat training elicit similar gluteus muscle hypertrophy and transfer similarly to the deadlift. Front Physiol 14:1279170 (correction 2026 : conflit d\u2019intérêts déclaré).', u: 'https://doi.org/10.3389/fphys.2023.1279170', use: 'Hip thrust aussi efficace que le squat pour les fessiers, et plus ciblé.' },
+  { t: 'Haugen ME et al. (2023). Effect of free-weight vs. machine-based strength training on maximal strength, hypertrophy and jump performance. BMC Sports Sci Med Rehabil 15:103.', u: 'https://doi.org/10.1186/s13102-023-00713-4', use: 'Machines et poids libres : prise de muscle équivalente.' },
+  { t: 'Everkinetic : illustrations des exercices (Greg Priday et contributeurs), licence CC BY-SA 4.0. Adaptation : fond retiré et traits recolorés.', u: 'https://github.com/everkinetic/data', use: 'Dessins au trait des exercices (2 positions).' },
   { t: 'Singer A et al. (2024). Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front Sports Act Living 6:1429789.', u: 'https://pubmed.ncbi.nlm.nih.gov/39205815/', use: 'Petit avantage à des repos > 60 s entre les séries.' },
   { t: 'Pelland J et al. (2024). The Resistance Training Dose-Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gain. SportRxiv (préprint).', u: 'https://sportrxiv.org/index.php/server/preprint/view/460', use: 'Plus de volume = plus d\u2019hypertrophie, avec des rendements décroissants.' },
   { t: 'Schoenfeld BJ, Grgic J, Krieger J (2019). How many times per week should a muscle be trained to maximize muscle hypertrophy? J Sports Sci.', u: 'https://pubmed.ncbi.nlm.nih.gov/30558493/', use: 'À volume égal, la fréquence change peu : 2×/semaine est un bon compromis pratique.' },
@@ -957,7 +1000,7 @@ let S = { core: null, months: {}, photos: {} };
 
 function defaultCore() {
   return {
-    v: 1, programVersion: 2,
+    v: 1, programVersion: 3,
     createdAt: today(),
     profile: {
       name: '', sex: 'M', age: 22, height: 175, weight: 65.1, rangeLo: 65, rangeHi: 68,
@@ -969,6 +1012,9 @@ function defaultCore() {
       waterRest: 2000, waterTrain: 2500, steps: 7500, sleepH: 7, fastfoodWk: 4 },
     program: clone(DEFAULT_PROGRAM),
     exFlags: {},
+    restAlert: { mode: 'off', auto: true, name: 'Repos Fitness' },
+    cycle: { n: 1, start: null, added: [], proposed: false, deloadUntil: null },
+    bonusAbs: { on: true, title: 'Chris Heria · 20 min abdos (poids du corps)', url: 'https://youtu.be/9Cx_q9N9OZQ', log: [] },
     customExercises: {},
     customFoods: [],
     templates: clone(DEFAULT_TEMPLATES),
@@ -987,7 +1033,7 @@ function migrate() {
   const c = S.core;
   const pv = c.programVersion || 1;
   for (const k of Object.keys(d)) if (c[k] === undefined) c[k] = d[k];
-  for (const k of ['profile', 'targets', 'budget', 'supp', 'onb', 'shopping']) for (const kk of Object.keys(d[k])) if (c[k][kk] === undefined) c[k][kk] = d[k][kk];
+  for (const k of ['profile', 'targets', 'budget', 'supp', 'onb', 'shopping', 'restAlert', 'cycle', 'bonusAbs']) for (const kk of Object.keys(d[k])) if (c[k][kk] === undefined) c[k][kk] = d[k][kk];
   if (pv < 2) {
     for (const t of c.program) for (const e of t.ex) {
       if (e.id === 'pallof' && e.rest === 45) e.rest = 60;
@@ -997,6 +1043,13 @@ function migrate() {
     if (B && !B.ex.some(e => (exInfo(e.id).p || []).includes('abs'))) B.ex.push({ id: 'machine_crunch', sets: 2, lo: 10, hi: 15, rir: 1, rest: 60 });
     c.programVersion = 2;
   }
+  if (pv < 3) {
+    // Jeudi : leg curl assis (≈ 1,5× plus d'hypertrophie des ischios) et mollets debout (jumeaux) — Maeo 2021, Kinoshita 2023
+    const C = c.program.find(t => t.id === 'C');
+    if (C) for (const e of C.ex) { if (e.id === 'leg_curl_lying') e.id = 'leg_curl_seated'; else if (e.id === 'calf_seated') e.id = 'calf_standing'; }
+    c.programVersion = 3;
+  }
+  if (!c.cycle.start) c.cycle.start = weekStart(today());
   for (const m of Object.values(S.months)) for (const t of RECORD_TYPES) if (!Array.isArray(m[t])) m[t] = [];
 }
 
@@ -1779,9 +1832,16 @@ function lerpPose(a, b, u) {
   }
   return o;
 }
-const fseg = (a, b, w, c, op) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${op ? ` opacity="${op}"` : ''}/>`;
-const fdot = (p, r, fill, stroke) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="1.5"` : ''}/>`;
-const C_BODY = '#c7cede', C_FAR = '#6f7890', C_HL = '#4f8cff', C_EQ = '#4a5268', C_EQ2 = '#8a93a6';
+const C_LINE = '#dfe5ee', C_FAR = '#8a93a6', C_FILL = '#10141c', C_FILL_FAR = '#151a25', C_HL = 'rgba(79,140,255,.62)', C_EQ = '#9aa3b5', C_EQF = '#141925';
+const f1 = v => v.toFixed(1);
+const fseg = (a, b, w, c, op) => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${op ? ` opacity="${op}"` : ''}/>`;
+const fdot = (p, r, fill, stroke, sw) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw || 1.3}"` : ''}/>`;
+/* Membre en « gélule » effilée, contour façon dessin au trait */
+function cap(a, b, wa, wb, fill, stroke, sw = 1.35) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, ra = wa / 2, rb = wb / 2;
+  const A1 = [a[0] + nx * ra, a[1] + ny * ra], B1 = [b[0] + nx * rb, b[1] + ny * rb], B2 = [b[0] - nx * rb, b[1] - ny * rb], A2 = [a[0] - nx * ra, a[1] - ny * ra];
+  return `<path d="M${f1(A1[0])} ${f1(A1[1])}L${f1(B1[0])} ${f1(B1[1])}A${rb} ${rb} 0 0 0 ${f1(B2[0])} ${f1(B2[1])}L${f1(A2[0])} ${f1(A2[1])}A${ra} ${ra} 0 0 0 ${f1(A1[0])} ${f1(A1[1])}Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+}
 function hlSegs(exId) {
   const info = EXERCISES[exId] || {}; const s = new Set();
   for (const m of info.p || []) {
@@ -1791,15 +1851,17 @@ function hlSegs(exId) {
   }
   return s;
 }
+const box = (x, y, w, h, r = 2) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${r}" fill="${C_EQF}" stroke="${C_EQ}" stroke-width="1.2"/>`;
 function drawScene(sc) {
   let g = '';
-  if (!sc.some(x => x.t === 'noground')) g += fseg([8, 141], [192, 141], 2, C_EQ);
+  if (!sc.some(x => x.t === 'noground')) g += fseg([8, 141.5], [192, 141.5], 1.2, '#3a4256');
   for (const x of sc) {
-    if (x.t === 'bench') g += `<rect x="${x.x1}" y="${x.y}" width="${x.x2 - x.x1}" height="6" rx="2" fill="${C_EQ}"/>` + fseg([x.x1 + 6, x.y + 6], [x.x1 + 6, 140], 3, C_EQ) + fseg([x.x2 - 6, x.y + 6], [x.x2 - 6, 140], 3, C_EQ);
-    else if (x.t === 'box') g += `<rect x="${x.x1}" y="${x.y}" width="${x.x2 - x.x1}" height="${140 - x.y}" rx="2" fill="${C_EQ}"/>`;
-    else if (x.t === 'seat') g += `<rect x="${x.x1}" y="${x.y}" width="${x.x2 - x.x1}" height="6" rx="2" fill="${C_EQ}"/>` + fseg([(x.x1 + x.x2) / 2, x.y + 6], [(x.x1 + x.x2) / 2, 140], 4, C_EQ);
-    else if (x.t === 'tower') g += fseg([x.x, 140], [x.x, Math.min(x.y, x.top ?? x.y) - 4], 4, C_EQ) + fdot([x.x, x.y], 3.5, C_EQ2);
-    else if (x.t === 'line') g += fseg(x.a, x.b, x.w || 4, x.c || C_EQ);
+    if (x.t === 'bench') g += fseg([x.x1 + 7, x.y + 5], [x.x1 + 7, 141], 1.6, C_EQ) + fseg([x.x2 - 7, x.y + 5], [x.x2 - 7, 141], 1.6, C_EQ) + fseg([x.x1 + 2, 141], [x.x1 + 12, 141], 1.6, C_EQ) + fseg([x.x2 - 12, 141], [x.x2 - 2, 141], 1.6, C_EQ) + box(x.x1, x.y, x.x2 - x.x1, 6);
+    else if (x.t === 'box') g += box(x.x1, x.y, x.x2 - x.x1, 141 - x.y);
+    else if (x.t === 'seat') g += fseg([(x.x1 + x.x2) / 2, x.y + 5], [(x.x1 + x.x2) / 2, 141], 2.2, C_EQ) + fseg([(x.x1 + x.x2) / 2 - 10, 141], [(x.x1 + x.x2) / 2 + 10, 141], 1.6, C_EQ) + box(x.x1, x.y, x.x2 - x.x1, 6);
+    else if (x.t === 'tower') g += box(x.x - 3, Math.min(x.y, x.top ?? x.y) - 6, 6, 141 - Math.min(x.y, x.top ?? x.y) + 6, 1.5) + fdot([x.x, x.y], 3, C_EQF, C_EQ, 1.2);
+    else if (x.t === 'line') g += cap(x.a, x.b, x.w || 4, x.w || 4, C_EQF, C_EQ, 1.2);
+    else if (x.t === 'mat') g += `<rect x="20" y="${x.y}" width="160" height="3" rx="1.5" fill="${C_EQF}" stroke="${C_EQ}" stroke-width="1"/>`;
   }
   return g;
 }
@@ -1810,47 +1872,75 @@ function drawProps(pr, J, front, back) {
     if (!!x.back !== !!back) continue;
     const H = J.H, H2 = J.H2;
     const hands = front ? [H, H2] : [H];
-    if (x.p === 'db') for (const h of (x.both && !front ? [H2, H] : hands)) g += `<rect x="${(h[0] - 7).toFixed(1)}" y="${(h[1] - 2).toFixed(1)}" width="14" height="4" rx="2" fill="${C_EQ2}"/>` + fdot([h[0] - 7, h[1]], 4, C_EQ2) + fdot([h[0] + 7, h[1]], 4, C_EQ2);
-    else if (x.p === 'bar') for (const h of hands) g += fdot(h, 9, '#2a3042', C_EQ2) + fdot(h, 2, C_EQ2);
-    else if (x.p === 'ez') for (const h of hands) g += fdot(h, 4.5, C_EQ2);
-    else if (x.p === 'handle') for (const h of hands) g += fdot(h, 3, C_EQ2);
+    if (x.p === 'db') for (const h of (x.both && !front ? [H2, H] : hands)) g += cap([h[0] - 6, h[1]], [h[0] + 6, h[1]], 2.4, 2.4, C_EQF, C_EQ, 1) + box(h[0] - 9, h[1] - 4.5, 4, 9, 1) + box(h[0] + 5, h[1] - 4.5, 4, 9, 1);
+    else if (x.p === 'bar') for (const h of hands) g += fdot(h, 9, C_EQF, C_EQ, 1.3) + fdot(h, 3.2, C_EQF, C_EQ, 1);
+    else if (x.p === 'ez') for (const h of hands) g += fdot(h, 3.8, C_EQF, C_EQ, 1.2);
+    else if (x.p === 'handle') for (const h of hands) g += fdot(h, 2.8, C_EQF, C_EQ, 1.2);
     else if (x.p === 'cable') {
       const from = x.at ? J[x.at] : H;
-      g += `<line x1="${x.a[0]}" y1="${x.a[1]}" x2="${from[0].toFixed(1)}" y2="${from[1].toFixed(1)}" stroke="${C_EQ2}" stroke-width="1.2" stroke-dasharray="3 2"/>`;
-      if (front) { const m = mirror(x.a); const f2 = x.at ? J[x.at + '2'] : H2; g += `<line x1="${m[0]}" y1="${m[1]}" x2="${f2[0].toFixed(1)}" y2="${f2[1].toFixed(1)}" stroke="${C_EQ2}" stroke-width="1.2" stroke-dasharray="3 2"/>`; }
+      g += `<line x1="${x.a[0]}" y1="${x.a[1]}" x2="${f1(from[0])}" y2="${f1(from[1])}" stroke="${C_EQ}" stroke-width="1"/>`;
+      if (front && !x.one) { const m = mirror(x.a); const f2 = x.at ? J[x.at + '2'] : H2; g += `<line x1="${f1(m[0])}" y1="${m[1]}" x2="${f1(f2[0])}" y2="${f1(f2[1])}" stroke="${C_EQ}" stroke-width="1"/>`; }
     }
-    else if (x.p === 'pad') { const p = J[x.at]; const o = x.off || [0, 0]; g += fdot([p[0] + o[0], p[1] + o[1]], x.r || 5, C_EQ, C_EQ2); if (front && J[x.at + '2']) { const q = J[x.at + '2']; g += fdot([q[0] - o[0], q[1] + o[1]], x.r || 5, C_EQ, C_EQ2); } }
-    else if (x.p === 'plat') { const p = J[x.at || 'A']; const a = rad(x.a), l = (x.l || 30) / 2; g += fseg([p[0] - l * Math.cos(a), p[1] - l * Math.sin(a)], [p[0] + l * Math.cos(a), p[1] + l * Math.sin(a)], 5, C_EQ2); }
-    else if (x.p === 'backpad') { const dx = J.S[0] - J.hip[0], dy = J.S[1] - J.hip[1], L = Math.hypot(dx, dy) || 1, nx = dy / L * (x.o || -7), ny = -dx / L * (x.o || -7); g += fseg([J.hip[0] + nx - dx * 0.15, J.hip[1] + ny - dy * 0.15], [J.S[0] + nx + dx * 0.1, J.S[1] + ny + dy * 0.1], 6, C_EQ); }
-    else if (x.p === 'hipbar') g += fdot([J.hip[0], J.hip[1] - 9], 9, '#2a3042', C_EQ2) + fdot([J.hip[0], J.hip[1] - 9], 2, C_EQ2);
+    else if (x.p === 'pad') { const p = J[x.at]; const o = x.off || [0, 0]; g += fdot([p[0] + o[0], p[1] + o[1]], x.r || 5, C_EQF, C_EQ, 1.3); if (front && J[x.at + '2']) { const q = J[x.at + '2']; g += fdot([q[0] - o[0], q[1] + o[1]], x.r || 5, C_EQF, C_EQ, 1.3); } }
+    else if (x.p === 'plat') { const p = J[x.at || 'A']; const a = rad(x.a), l = (x.l || 30) / 2; g += cap([p[0] - l * Math.cos(a), p[1] - l * Math.sin(a)], [p[0] + l * Math.cos(a), p[1] + l * Math.sin(a)], 5, 5, C_EQF, C_EQ, 1.2); }
+    else if (x.p === 'backpad') { const dx = J.S[0] - J.hip[0], dy = J.S[1] - J.hip[1], L = Math.hypot(dx, dy) || 1, nx = dy / L * (x.o || -9), ny = -dx / L * (x.o || -9); g += cap([J.hip[0] + nx - dx * 0.15, J.hip[1] + ny - dy * 0.15], [J.S[0] + nx + dx * 0.12, J.S[1] + ny + dy * 0.12], 7, 7, C_EQF, C_EQ, 1.2); }
+    else if (x.p === 'chestpad') { const dx = J.S[0] - J.hip[0], dy = J.S[1] - J.hip[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * 11, ny = dx / L * 11; g += cap([J.hip[0] + nx + dx * 0.35, J.hip[1] + ny + dy * 0.35], [J.S[0] + nx - dx * 0.05, J.S[1] + ny - dy * 0.05], 7, 7, C_EQF, C_EQ, 1.2); }
+    else if (x.p === 'hipbar') { const c = [J.hip[0] + 2, J.hip[1] - 11]; g += fdot(c, 9.5, C_EQF, C_EQ, 1.3) + fdot(c, 3.2, C_EQF, C_EQ, 1); }
+    else if (x.p === 'arrow') { const a = x.a, b = x.b; const ang = Math.atan2(b[1] - a[1], b[0] - a[0]); const h1 = pt(b, ang * 180 / Math.PI + 150, 5), h2 = pt(b, ang * 180 / Math.PI - 150, 5);
+      g += `<path d="M${a[0]} ${a[1]}L${f1(b[0])} ${f1(b[1])}M${f1(h1[0])} ${f1(h1[1])}L${f1(b[0])} ${f1(b[1])}L${f1(h2[0])} ${f1(h2[1])}" fill="none" stroke="#4f8cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`; }
   }
   return g;
 }
+function limbSet(J, k, A, T, hl, far, front) {
+  // jambe : hanche -> genou -> cheville -> orteil
+  const st = far ? C_FAR : C_LINE, fl = far ? C_FILL_FAR : C_FILL;
+  const H = front ? (k === 2 ? J.HL : J.HR) : J.hip, K = k === 2 ? J.K2 : J.K;
+  return cap(A, T, 6, 4, fl, st) + cap(K, A, 9.4, 6.2, hl.has('sh') && !far ? C_HL : fl, st) + cap(H, K, 13.5, 9.6, hl.has('th') && !far ? C_HL : fl, st);
+}
+function armSet(S, E, Hd, hl, far) {
+  const st = far ? C_FAR : C_LINE, fl = far ? C_FILL_FAR : C_FILL;
+  return cap(S, E, 8.6, 6.6, hl.has('ua') && !far ? C_HL : fl, st) + cap(E, Hd, 6.4, 4.6, fl, st) + fdot(Hd, 3, fl, st, 1.2);
+}
+function drawHead(J) {
+  const dx = J.head[0] - J.neck[0], dy = J.head[1] - J.neck[1], a = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+  return cap(J.S, J.neck, 7, 6.2, C_FILL, C_LINE) + `<ellipse cx="${f1(J.head[0])}" cy="${f1(J.head[1])}" rx="6.8" ry="8" transform="rotate(${f1(a)} ${f1(J.head[0])} ${f1(J.head[1])})" fill="${C_FILL}" stroke="${C_LINE}" stroke-width="1.35"/>`;
+}
 function drawFigure(J, front, hl) {
-  const c = k => hl.has(k) ? C_HL : C_BODY;
   let g = '';
   if (front) {
-    g += fseg(J.HR, J.K, 7, c('th')) + fseg(J.K, J.A, 6, c('sh')) + fseg(J.A, J.T, 4, C_BODY);
-    g += fseg(J.HL, J.K2, 7, c('th')) + fseg(J.K2, J.A2, 6, c('sh')) + fseg(J.A2, J.T2, 4, C_BODY);
-    g += fseg(J.HL, J.HR, 8, hl.has('glute') ? C_HL : C_BODY) + fseg(J.hip, J.S, 10, c('torso')) + fseg(J.SL, J.SR, 8, hl.has('shoulder') ? C_HL : C_BODY);
-    g += fseg(J.SR, J.E, 6, c('ua')) + fseg(J.E, J.H, 5, C_BODY) + fseg(J.SL, J.E2, 6, c('ua')) + fseg(J.E2, J.H2, 5, C_BODY);
-    g += fdot(J.head, FL.H, C_BODY);
+    g += limbSet(J, 2, J.A2, J.T2, hl, false, true) + limbSet(J, 1, J.A, J.T, hl, false, true);
+    g += cap(J.hip, J.S, 20, 27, hl.has('torso') ? C_HL : C_FILL, C_LINE);
+    if (hl.has('glute')) g += `<ellipse cx="${f1(J.hip[0])}" cy="${f1(J.hip[1] - 2)}" rx="9" ry="5" fill="${C_HL}"/>`;
+    g += drawHead(J);
+    if (hl.has('shoulder')) g += fdot(J.SR, 4.2, C_HL) + fdot(J.SL, 4.2, C_HL);
+    g += armSet(J.SR, J.E, J.H, hl, false) + armSet(J.SL, J.E2, J.H2, hl, false);
     return g;
   }
-  // membres éloignés (atténués)
-  g += fseg(J.hip, J.K2, 7, C_FAR) + fseg(J.K2, J.A2, 6, C_FAR) + fseg(J.A2, J.T2, 4, C_FAR);
-  g += fseg(J.S, J.E2, 6, C_FAR) + fseg(J.E2, J.H2, 5, C_FAR);
-  // tronc + tête
-  g += fseg(J.hip, J.S, 11, c('torso')) + fseg(J.S, J.neck, 6, C_BODY) + fdot(J.head, FL.H, C_BODY);
-  if (hl.has('glute')) g += fdot(J.hip, 6.5, C_HL);
-  if (hl.has('shoulder')) g += fdot(J.S, 5.5, C_HL);
-  // membres proches
-  g += fseg(J.hip, J.K, 8, c('th')) + fseg(J.K, J.A, 6.5, c('sh')) + fseg(J.A, J.T, 4.5, C_BODY);
-  g += fseg(J.S, J.E, 6.5, c('ua')) + fseg(J.E, J.H, 5.5, C_BODY);
+  g += limbSet(J, 2, J.A2, J.T2, hl, true) + armSet(J.S, J.E2, J.H2, hl, true);
+  g += cap(J.hip, J.S, 17, 19, hl.has('torso') ? C_HL : C_FILL, C_LINE);
+  g += drawHead(J);
+  if (hl.has('shoulder')) g += fdot(J.S, 4.6, C_HL);
+  g += limbSet(J, 1, J.A, J.T, hl, false);
+  if (hl.has('glute')) { const d = [J.S[0] - J.hip[0], J.S[1] - J.hip[1]], L = Math.hypot(...d) || 1, n = [d[1] / L, -d[0] / L]; g += `<circle cx="${f1(J.hip[0] - n[0] * 3 + d[0] / L * 2)}" cy="${f1(J.hip[1] - n[1] * 3 + d[1] / L * 2)}" r="7" fill="${C_HL}" stroke="${C_LINE}" stroke-width="1.1"/>`; }
+  g += armSet(J.S, J.E, J.H, hl, false);
+  return g;
+}
+function pallofTop(u) {
+  // Vue de dessus : la poulie est sur le côté, les mains partent du sternum et poussent droit devant
+  const cx = 112, cy = 62, reach = 12 + 30 * u, hx = cx, hy = cy + reach;
+  const sh = [[cx - 17, cy], [cx + 17, cy]];
+  let g = box(14, 52, 10, 20, 2) + fdot([24, 62], 3, C_EQF, C_EQ, 1.2);
+  g += `<line x1="24" y1="62" x2="${hx}" y2="${f1(hy)}" stroke="${C_EQ}" stroke-width="1"/>`;
+  g += `<ellipse cx="${cx}" cy="${cy + 2}" rx="22" ry="9" fill="${C_HL}" stroke="${C_LINE}" stroke-width="1.35"/>`;
+  for (const S of sh) { const E = [S[0] + (hx - S[0]) * 0.5, S[1] + (hy - S[1]) * 0.5 + (u < .5 ? 3 : 0)]; g += cap(S, E, 8, 6.4, C_FILL, C_LINE) + cap(E, [hx + (S[0] < cx ? -2 : 2), hy], 6.2, 4.6, C_FILL, C_LINE); }
+  g += fdot([hx, hy], 3.6, C_EQF, C_EQ, 1.2) + `<ellipse cx="${cx}" cy="${cy - 1}" rx="7.5" ry="8.5" fill="${C_FILL}" stroke="${C_LINE}" stroke-width="1.35"/>`;
+  g += `<text x="${cx}" y="16" text-anchor="middle" fill="${C_FAR}" font-size="8">vue de dessus</text>`;
+  g += `<path d="M150 ${f1(cy - 8)}c9 6 9 22 0 30" fill="none" stroke="#ff8a5c" stroke-width="1.4" stroke-dasharray="3 2"/><text x="176" y="${f1(cy + 4)}" text-anchor="middle" fill="#ff8a5c" font-size="7.5">le buste</text><text x="176" y="${f1(cy + 13)}" text-anchor="middle" fill="#ff8a5c" font-size="7.5">ne tourne pas</text>`;
   return g;
 }
 function illuSVG(exId, u, opts = {}) {
   const d = ILLU[exId]; if (!d) return '';
+  if (d.custom === 'pallofTop') return `<svg viewBox="0 0 200 150" role="img" aria-label="Illustration : ${esc(exInfo(exId).name)}">${pallofTop(u)}</svg>`;
   const front = d.v === 'front';
   const J = solvePose(lerpPose(d.A, d.B || d.A, u), front);
   const hl = hlSegs(exId);
@@ -1871,7 +1961,22 @@ function startIlluAnim() {
   };
   illuRAF = requestAnimationFrame(loop);
 }
-function illuThumb(exId, w = 56) { return ILLU[exId] ? `<div class="illu-thumb" style="width:${w}px">${illuSVG(exId, 1)}</div>` : `<div class="illu-thumb none" style="width:${w}px">${exInfo(exId).sh === 'red' ? '⊘' : ''}</div>`; }
+const ILL_BASE = 'ill/';
+const hasImg = id => typeof ILL_IMG !== 'undefined' && !!ILL_IMG[id];
+function illuThumb(exId, w = 56) {
+  if (hasImg(exId)) return `<div class="illu-thumb img" style="width:${w}px"><img src="${ILL_BASE}${exId}-1.svg" alt="" loading="lazy" decoding="async"></div>`;
+  return ILLU[exId] ? `<div class="illu-thumb" style="width:${w}px">${illuSVG(exId, 1)}</div>` : `<div class="illu-thumb none" style="width:${w}px">${exInfo(exId).sh === 'red' ? '⊘' : ''}</div>`;
+}
+/* Grande illustration de la fiche : dessin au trait (2 positions en fondu) ou schéma animé */
+function illuBig(exId) {
+  if (hasImg(exId)) {
+    const m = ILL_IMG[exId];
+    return `<div class="illu-box img" data-a="illu-split" title="Toucher pour voir les deux positions côte à côte"><div class="illu-frames"><img class="f1" src="${ILL_BASE}${exId}-1.svg" alt="Position 1 : ${esc(exInfo(exId).name)}"><img class="f2" src="${ILL_BASE}${exId}-2.svg" alt="Position 2 : ${esc(exInfo(exId).name)}"></div><div class="illu-cap"><span class="c1">Position 1</span><span class="c2">Position 2</span></div></div>
+      ${m.n ? `<div class="small" style="margin:-4px 0 8px;color:var(--text2)">${esc(m.n)}</div>` : ''}<div class="small muted" style="margin:0 0 10px">Touche le dessin pour voir les deux positions côte à côte. Illustration : Everkinetic (CC BY-SA 4.0), couleurs adaptées.</div>`;
+  }
+  if (ILLU[exId]) return `<div class="illu-box"><div class="illu-anim" data-ex="${exId}">${illuSVG(exId, 0)}</div></div><div class="small muted" style="margin:-6px 0 10px">Schéma animé · en bleu : les muscles qui travaillent.</div>`;
+  return '';
+}
 
 /* ---------- Poses (A = départ, B = fin du mouvement) ---------- */
 const STAND = { hip: [100, 79], t: -90, f: [100, 140], kb: 1 };
@@ -1974,8 +2079,7 @@ const ILLU = {
     A: { hip: [80, 130], t: 2, f: [50, 100], kb: -1, ua: 175, fa: 180 }, B: { hip: [84, 122], t: 12, f: [80, 86], kb: -1, ua: 175, fa: 180 } },
   dead_bug: { sc: [{ t: 'noground' }, { t: 'line', a: [10, 136], b: [190, 136], w: 2 }],
     A: { hip: [80, 130], t: 0, f: [50, 100], kb: -1, f2: [50, 100], kb2: -1, h: [120, 88], eb: 1, h2: [120, 88], eb2: 1 }, B: { hip: [80, 130], t: 0, f: [22, 127], kb: -1, f2: [50, 100], kb2: -1, h: [120, 88], eb: 1, h2: [163, 125], eb2: 1 } },
-  pallof: { sc: [{ t: 'tower', x: 28, y: 56 }], pr: [{ p: 'handle' }, { p: 'cable', a: [28, 56] }],
-    A: ST({ f2: [92, 140], hr: [10, 14], eb: -1 }), B: ST({ f2: [92, 140], hr: [42, 14], eb: -1 }) },
+  pallof: { custom: 'pallofTop', A: {} },
   captain_knee: { sc: [{ t: 'line', a: [92, 28], b: [92, 86], w: 5 }, { t: 'line', a: [98, 61], b: [124, 61], w: 4 }],
     A: { hip: [100, 75], t: -90, f: [102, 137], kb: 1, ua: 90, fa: 0 }, B: { hip: [100, 75], t: -90, f: [110, 105], kb: 1, ua: 90, fa: 0 } },
   plank: { sc: [{ t: 'noground' }, { t: 'line', a: [10, 138], b: [190, 138], w: 2 }],
@@ -1992,7 +2096,7 @@ const TIPS = {
   bulgarian: ['Dos au banc, lacets du pied arrière posés sur le banc, pied avant à environ un grand pas devant.', ['Pied avant trop près du banc : le genou part très en avant et le talon décolle.', 'Pousser avec la jambe arrière : elle ne sert qu’à l’équilibre.', 'Genou avant qui rentre vers l’intérieur.'], 'Quadriceps et fessier de la jambe avant (buste un peu penché = plus de fessiers).'],
   walking_lunge: ['Haltères le long du corps, regard devant, grand pas.', ['Genou avant qui rentre vers l’intérieur.', 'Taper le genou arrière au sol.', 'Pas trop courts : le travail passe dans le genou.'], 'Fessiers et quadriceps.'],
   step_up: ['Banc ou box stable à hauteur de genou, pied entier posé dessus.', ['Rebondir sur la jambe du bas pour t’aider.', 'Genou qui rentre vers l’intérieur en montant.'], 'Fessier et quadriceps de la jambe qui monte.'],
-  leg_ext: ['Règle le dossier pour que l’axe de rotation de la machine soit aligné avec ton genou, rouleau juste au-dessus de la cheville.', ['Donner un coup de pied avec de l’élan.', 'Décoller les fesses du siège.', 'Laisser retomber la charge.'], 'L’avant des cuisses, surtout en haut.'],
+  leg_ext: ['Règle le dossier pour que l’axe de rotation de la machine soit aligné avec ton genou, rouleau juste au-dessus de la cheville. Si le dossier s’incline, recule-le un peu (buste penché en arrière) : le muscle du dessus de la cuisse travaille davantage.', ['Donner un coup de pied avec de l’élan.', 'Décoller les fesses du siège.', 'Laisser retomber la charge.'], 'L’avant des cuisses, surtout en haut.'],
   rdl_db: ['Debout, haltères contre les cuisses, pieds largeur de hanches, genoux légèrement fléchis et fixes.', ['Arrondir le dos pour descendre plus bas : descends seulement jusqu’à l’étirement des ischios.', 'Plier les genoux comme un squat.', 'Éloigner les haltères des jambes.'], 'Un étirement à l’arrière des cuisses en descendant, puis les fessiers en remontant.'],
   rdl_bb: ['Barre contre les cuisses, prise largeur d’épaules, genoux légèrement fléchis.', ['Arrondir le dos.', 'Laisser la barre s’éloigner des jambes.', 'Hyper-extension du bas du dos en haut.'], 'Ischios et fessiers.'],
   leg_curl_seated: ['Genou aligné avec l’axe de la machine, boudin bien serré sur le haut des cuisses, rouleau sous les mollets juste au-dessus des talons.', ['Décoller les hanches du siège.', 'Laisser remonter la charge d’un coup.'], 'L’arrière des cuisses.'],
@@ -2090,6 +2194,7 @@ const IC = {
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  timer: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M19 6.5l-1.5 1.5"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
@@ -2267,6 +2372,7 @@ function viewWeek() {
     let tags = dw.map(w => `<span class="tag done">${esc(w.templateId || '✓')} ✓</span>`).join('');
     for (const p of plan) if (!dw.some(w => w.templateId === p.id)) tags += `<span class="tag ${p.optional ? 'opt' : 'plan'}">${p.id}${p.optional ? '?' : ''}</span>`;
     if (i === 6 && !plan.length) tags += `<span class="tag" title="Travail debout">Travail</span>`;
+    if ((S.core.bonusAbs.log || []).includes(date)) tags += `<span class="tag done">Abs ✓</span>`;
     cal += `<div class="day ${date === t ? 'today' : ''}"><div class="dn">${DOW[i]}</div><div class="dd">${pd(date).getDate()}</div>${tags}</div>`;
   }
   cal += '</div>';
@@ -2276,6 +2382,7 @@ function viewWeek() {
   if (S.core.active) html += alertBox('info', `Séance en cours : <b>${esc(S.core.active.name)}</b>. <a href="#" data-a="seg" data-k="entrainement" data-v="seance">Reprendre →</a>`);
   html += alertBox('info', `<b>Séance manquée ?</b> Ne la rattrape pas en doublant. Fais simplement la suivante du plan au prochain créneau : la régularité sur plusieurs semaines compte plus qu’une séance. ${TAGS.coach}`);
   if (rd && rd.score < 45) html += alertBox('warn', `Récupération faible aujourd’hui (${rd.score}/100) : ${rd.advice}`);
+  html += cycleCard();
   for (const tp of S.core.program) {
     const isDone = done.some(w => w.templateId === tp.id);
     const isNext = nx && nx.tpl.id === tp.id;
@@ -2285,6 +2392,7 @@ function viewWeek() {
       ${shCount ? `<div class="small muted" style="margin-top:6px">${shCount} exercice(s) orange : charge modérée, RIR ≥ 2–3, remplace si douleur.</div>` : ''}
       <div class="row" style="margin-top:12px"><button class="btn ${isNext ? 'primary' : ''} sm" data-a="start-workout" data-id="${tp.id}" ${S.core.active ? 'disabled' : ''}>${IC.play} Démarrer</button><button class="btn sm ghost" data-a="go" data-tab="entrainement" data-sub="programme">Modifier</button></div></div>`;
   }
+  html += bonusCard();
   const wm = setsByMuscle(done), pm = plannedSetsByMuscle(false);
   html += `<div class="card"><div class="card-head"><h3>Volume de la semaine</h3><span class="meta">séries effectives / prévues</span></div>${volumeRows(wm, pm)}
     <div class="small muted" style="margin-top:8px">Trait vertical = 10 séries (repère ACSM 2026 pour l’hypertrophie) ${TAGS.ev}. Séries « secondaires » comptées 0,5. Les épaules (avant/côté) ne sont pas travaillées en direct à cause de la tendinopathie.</div></div>`;
@@ -2340,9 +2448,11 @@ function viewProgram() {
   html += `<details class="acc"><summary>Pourquoi ce programme ? Ce qui est prouvé, ce qui est un choix</summary><div class="acc-body">
     <p><b>Aucun programme n\u2019est « prouvé meilleur » pour une personne donnée.</b> La recherche valide des principes ; le programme les applique à tes contraintes. ${TAGS.ev}</p>
     <p><b>Appuyé par les données :</b> chaque muscle travaillé ≥ 2×/semaine et ≈ 10 séries/muscle/semaine pour l\u2019hypertrophie (ACSM 2026) ; arrêt à 1–3 reps de l\u2019échec (Refalo 2023) ; repos > 60 s (Singer 2024) ; surcharge progressive ; plus de volume aide mais avec des rendements décroissants (Pelland 2024).</p>
-    <p><b>Choix de coaching</b> ${TAGS.coach} : le split haut/bas adapté à tes 3 jours consécutifs, le choix des exercices, un volume de départ modéré (séances ≈ 55–65 min) parce que tu dors 5–7 h et gardes des courbatures plusieurs jours, et des pectoraux limités à ≈ 8 séries à cause de l\u2019épaule.</p>
+    <p><b>Exercices vérifiés dans les études</b> ${TAGS.ev} : presse + leg extension se complètent (la presse fait aussi grossir les fessiers, seul le leg extension développe le droit fémoral, Kinoshita 2026) ; leg curl <i>assis</i> ≈ 1,5× plus efficace qu\u2019allongé (Maeo 2021) ; mollets <i>debout</i> nettement plus efficaces qu\u2019assis (Kinoshita 2023) ; hip thrust aussi efficace que le squat pour les fessiers (Plotkin 2023) ; machines et poids libres font grossir autant (Haugen 2023).</p>
+    <p><b>Choix de coaching</b> ${TAGS.coach} : le split haut/bas adapté à tes 3 jours consécutifs, l\u2019ordre des exercices, un volume de départ modéré (séances ≈ 55–65 min) parce que tu dors 5–7 h et gardes des courbatures plusieurs jours, et des pectoraux limités à ≈ 8 séries à cause de l\u2019épaule.</p>
     <p><b>Compromis assumé :</b> pas de travail direct des deltoïdes (élévations latérales exclues). Tes épaules grossiront moins vite que le reste ; à rediscuter avec un kiné.</p>
-    <p><b>Le vrai test :</b> la régularité (« le meilleur programme est celui que tu suis », ACSM 2026) et tes propres données sur 8–12 semaines. Le bilan hebdo proposera d\u2019ajouter des séries si ta récupération le permet.</p></div></details>`;
+    <p><b>Compromis triceps :</b> l\u2019extension au-dessus de la tête fait grossir le triceps ≈ 1,4× plus (Maeo 2023), mais elle reste exclue à cause de ton épaule. Les extensions à la poulie restent efficaces.</p>
+    <p><b>Le vrai test :</b> la régularité (« le meilleur programme est celui que tu suis », ACSM 2026) et tes propres données. Le programme avance par cycles de 8 semaines : 4 semaines de base, puis +1 série sur quelques exercices prioritaires si ta récupération suit, et un bilan en fin de cycle.</p></div></details>`;
   html += alertBox('info', `<b>Volume</b> ${TAGS.ev} ≈ 10 séries par muscle et par semaine minimum pour l’hypertrophie (ACSM 2026), plus pour les priorités. L’échec musculaire n’est pas nécessaire : RIR 1–3 selon l’exercice.`);
   for (const tp of S.core.program) {
     html += `<div class="card"><div class="card-head"><div><h3><span class="pill-num">${tp.id}</span> ${esc(tp.name)}</h3><div class="muted small">${esc(tp.sub)} · ≈ ${tplDuration(tp)} min</div></div>
@@ -2928,8 +3038,8 @@ function viewCorrelations() {
    ============================================================ */
 function viewSettings() {
   const sub = UI.sub.reglages;
-  const body = sub === 'objectifs' ? viewTargets() : sub === 'donnees' ? viewData() : sub === 'references' ? viewRefs() : viewProfile();
-  return { html: `<div class="view-head"><div><h1>Réglages</h1><div class="sub">Profil, objectifs, sauvegardes, sources</div></div></div>` + seg('reglages', [['profil', 'Profil'], ['objectifs', 'Objectifs'], ['donnees', 'Données'], ['references', 'Références']], UI.sub.reglages) + body.html, after: body.after };
+  const body = sub === 'objectifs' ? viewTargets() : sub === 'seance' ? viewSessionSettings() : sub === 'donnees' ? viewData() : sub === 'references' ? viewRefs() : viewProfile();
+  return { html: `<div class="view-head"><div><h1>Réglages</h1><div class="sub">Profil, objectifs, séance, sauvegardes, sources</div></div></div>` + seg('reglages', [['profil', 'Profil'], ['objectifs', 'Objectifs'], ['seance', 'Séance'], ['donnees', 'Données'], ['references', 'Sources']], UI.sub.reglages) + body.html, after: body.after };
 }
 function viewProfile() {
   const p = S.core.profile;
@@ -3075,7 +3185,34 @@ function beep() {
   try { if (!audioCtx) return; const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination); g.gain.setValueAtTime(0.0001, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5); o.start(); o.stop(audioCtx.currentTime + 0.55); } catch (e) { }
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { }
 }
-function startRest(sec, label) { Rest.end = Date.now() + sec * 1000; Rest.total = sec; Rest.label = label; Rest.beeped = false; updateRestBar(); }
+function startRest(sec, label, fromUser) {
+  Rest.end = Date.now() + sec * 1000; Rest.total = sec; Rest.label = label; Rest.beeped = false; saveRest(); updateRestBar();
+  if (fromUser && S.core.restAlert.mode === 'shortcut' && S.core.restAlert.auto) setTimeout(() => launchRestShortcut(sec), 120);
+}
+function saveRest() { if (S.core.active) { S.core.active.rest = Rest.end ? { end: Rest.end, total: Rest.total, label: Rest.label } : null; touchCore(); Store.flushLocal(); } }
+function restoreRest() { const r = S.core.active && S.core.active.rest; if (r && r.end > Date.now() - 120000) { Rest.end = r.end; Rest.total = r.total; Rest.label = r.label; Rest.beeped = r.end <= Date.now(); } }
+/* Minuteur iPhone : un raccourci démarre le minuteur de l'app Horloge (écran verrouillé, Dynamic Island, sonnerie) */
+function restShortcutURL(sec) { return `shortcuts://run-shortcut?name=${encodeURIComponent(S.core.restAlert.name || 'Repos Fitness')}&input=text&text=${Math.max(1, Math.round(sec))}`; }
+function launchRestShortcut(sec) { try { location.href = restShortcutURL(sec); } catch (e) { toast('Impossible d’ouvrir Raccourcis sur cet appareil.'); } }
+function restAlertSheet() {
+  const ra = S.core.restAlert;
+  openSheet(`<div class="sheet-head"><h2>Repos hors de l’appli</h2><button class="icon-btn" data-a="close-sheet">${IC.x}</button></div>${restAlertBody(ra)}`);
+}
+function restAlertBody(ra) {
+  return `${alertBox('info', 'Sur iPhone, Apple bloque la fenêtre flottante (image dans l’image) pour les apps ajoutées à l’écran d’accueil. La solution : un raccourci qui lance le minuteur de l’app Horloge. Tu vois alors le compte à rebours sur l’écran verrouillé et dans la Dynamic Island, et l’iPhone sonne à la fin du repos, même si tu es sur une autre app.')}
+    <div class="seg" style="margin:10px 0"><button class="${ra.mode === 'off' ? 'active' : ''}" data-a="ra-mode" data-v="off">Désactivé</button><button class="${ra.mode === 'shortcut' ? 'active' : ''}" data-a="ra-mode" data-v="shortcut">Minuteur iPhone</button></div>
+    ${ra.mode === 'shortcut' ? `<div class="tip-sec"><h4>À faire une seule fois (2 min)</h4><ol class="steps">
+      <li>Ouvre l’app <b>Raccourcis</b> et touche <b>+</b> en haut à droite.</li>
+      <li>Touche <b>Ajouter une action</b>, cherche <b>Démarrer le minuteur</b> (app Horloge) et ajoute-la.</li>
+      <li>Touche la durée affichée (par ex. « 30 minutes »), choisis la variable <b>Entrée du raccourci</b>, puis l’unité <b>secondes</b>.</li>
+      <li>Touche le nom en haut et renomme le raccourci exactement : <b>${esc(ra.name || 'Repos Fitness')}</b>.</li>
+      <li>Reviens ici et touche <b>Tester (10 s)</b>.</li></ol>
+      <div class="small muted">Si la durée refuse la variable, ajoute d’abord l’action <b>Obtenir les nombres de l’entrée</b>, puis utilise son résultat dans « Démarrer le minuteur ».</div></div>
+      <div class="field"><label class="f">Nom du raccourci</label><input type="text" data-c="ra-name" value="${esc(ra.name || 'Repos Fitness')}"></div>
+      <label class="row small" style="gap:8px;margin:6px 0 12px"><input type="checkbox" data-c="ra-auto" ${ra.auto ? 'checked' : ''}> Lancer le minuteur automatiquement quand je valide une série</label>
+      <button class="btn primary block" data-a="ra-test">Tester (10 s)</button>
+      <div class="small muted" style="margin-top:10px">À chaque lancement, l’iPhone passe une seconde par Raccourcis. Reviens dans Fitness OS avec le petit bouton de retour en haut à gauche, ou en balayant la barre du bas. Le minuteur de l’app reste juste quand tu reviens.</div>` : ''}`;
+}
 function updateRestBar() {
   const el = $('#rest-bar'); if (!el) return;
   if (!Rest.end || !S.core.active) { el.classList.add('hidden'); return; }
@@ -3084,7 +3221,7 @@ function updateRestBar() {
   const done = left <= 0;
   if (done && !Rest.beeped) { Rest.beeped = true; beep(); }
   el.innerHTML = `<div><div class="t">${done ? 'Go !' : fmtDur(left)}</div><div class="lbl">${done ? 'Repos terminé' : 'Repos · ' + esc(Rest.label)}</div></div><div style="flex:1"></div>
-    <button class="btn sm" data-a="rest-adj" data-v="-15">−15 s</button><button class="btn sm" data-a="rest-adj" data-v="15">+15 s</button><button class="btn sm ${done ? 'primary' : 'ghost'}" data-a="rest-stop">${done ? 'OK' : 'Passer'}</button>
+    ${done ? '' : `<button class="btn sm icon-only" data-a="rest-iphone" aria-label="Minuteur sur l’écran verrouillé" title="Minuteur iPhone">${IC.timer || '⏱'}</button>`}<button class="btn sm" data-a="rest-adj" data-v="-15">−15</button><button class="btn sm" data-a="rest-adj" data-v="15">+15</button><button class="btn sm ${done ? 'primary' : 'ghost'}" data-a="rest-stop">${done ? 'OK' : 'Passer'}</button>
     <div class="prog" style="width:${Rest.total ? clamp(1 - left / Rest.total, 0, 1) * 100 : 100}%"></div>`;
 }
 setInterval(() => {
@@ -3100,10 +3237,11 @@ function startWorkout(id) {
   if (S.core.active) { go('entrainement', 'seance'); return; }
   const a = { id: uid(), templateId: t.id, name: `${t.id} · ${t.name}`, date: today(), startedAt: Date.now(), exercises: [] };
   S.core.active = a;
+  const dl = deloadActive(); if (dl) a.deload = true;
   for (const e of t.ex) {
-    const target = { sets: e.sets, lo: e.lo, hi: e.hi, rir: e.rir, rest: e.rest };
+    const target = { sets: dl ? Math.max(1, Math.ceil(e.sets * 2 / 3)) : e.sets, lo: e.lo, hi: e.hi, rir: dl ? e.rir + 1 : e.rir, rest: e.rest };
     const sg = suggestFor(e.id, target);
-    a.exercises.push({ exId: e.id, target, pain: null, note: '', sets: Array.from({ length: e.sets }, () => ({ w: sg.weight ?? null, reps: null, rir: null, done: false })) });
+    a.exercises.push({ exId: e.id, target, pain: null, note: '', sets: Array.from({ length: target.sets }, () => ({ w: sg.weight ?? null, reps: null, rir: null, done: false })) });
   }
   touchCore(); unlockAudio(); keepAwake();
   go('entrainement', 'seance');
@@ -3161,7 +3299,7 @@ function exInfoSheet(id) {
   const flagged = S.core.exFlags[id];
   const sec = (h, body) => `<div class="tip-sec"><h4>${h}</h4>${body}</div>`;
   openSheet(`<div class="sheet-head"><h2>${esc(e.name)}</h2><button class="icon-btn" data-a="close-sheet">${IC.x}</button></div>
-    ${ILLU[id] ? `<div class="illu-box"><div class="illu-anim" data-ex="${id}">${illuSVG(id, 0)}</div></div><div class="small muted" style="margin:-6px 0 10px">Silhouette animée (schéma, pas une photo) · en bleu : la zone qui travaille.</div>` : ''}
+    ${illuBig(id)}
     <div class="row wrap" style="gap:6px;margin-bottom:8px">${shChip(e.sh)}<span class="chip">${esc(e.eq || '')}</span><span class="chip">${(e.p || []).map(m => MUSCLES[m]).join(', ')}${(e.s || []).length ? ' + ' + e.s.map(m => MUSCLES[m]).join(', ') : ''}</span></div>
     ${e.note ? alertBox(e.sh === 'red' ? 'crit' : e.sh === 'orange' ? 'warn' : 'info', esc(e.note)) : ''}${e.flagReason ? alertBox('crit', 'Signalé : ' + esc(e.flagReason)) : ''}
     ${tip[2] ? sec('Où tu dois le sentir', `<p class="text2" style="margin:0">${esc(tip[2])}</p>`) : ''}
@@ -3294,6 +3432,7 @@ const A = {
     render();
   },
   'close-sheet': () => closeSheet(),
+  'illu-split': t => t.classList.toggle('split'),
   'confirm-ok': t => { if (t.dataset.word && ($('#confirm-word') || {}).value.trim().toUpperCase() !== t.dataset.word) { toast(`Tape « ${t.dataset.word} » pour confirmer.`); return; } const cb = UI.confirmCb; UI.confirmCb = null; closeSheet(); cb && cb(); },
   'quick-checkin': () => { UI.recDate = today(); UI.ck = null; go('recuperation', 'checkin'); },
   'quick-weight': () => { go('progres', 'poids'); setTimeout(() => { const i = $('#w-kg'); i && i.focus(); }, 80); },
@@ -3323,15 +3462,19 @@ const A = {
       s.done = true; unlockAudio();
       if (ex.sets[j + 1] && ex.sets[j + 1].w == null) ex.sets[j + 1].w = s.w;
       const last = ex.sets.every(x => x.done);
-      startRest(ex.target.rest, last ? 'exercice suivant' : exInfo(ex.exId).name);
+      startRest(ex.target.rest, last ? 'exercice suivant' : exInfo(ex.exId).name, true);
       if (s.rir == null) toast('Astuce : note aussi le RIR (reps en réserve).', 2200);
     } else s.done = false;
     touchCore(); const y = window.scrollY; render(); window.scrollTo(0, y);
   },
   'set-add': t => { const ex = activeEx(t.dataset.i); const l = ex.sets[ex.sets.length - 1]; ex.sets.push({ w: l ? l.w : null, reps: null, rir: null, done: false }); touchCore(); const y = window.scrollY; render(); window.scrollTo(0, y); },
   'set-del': t => { const ex = activeEx(t.dataset.i); if (ex.sets.length > 1) ex.sets.pop(); touchCore(); const y = window.scrollY; render(); window.scrollTo(0, y); },
-  'rest-adj': t => { Rest.end += (+t.dataset.v) * 1000; Rest.total = Math.max(Rest.total + (+t.dataset.v), 1); Rest.beeped = false; updateRestBar(); },
-  'rest-stop': () => { Rest.end = 0; updateRestBar(); },
+  'rest-adj': t => { Rest.end += (+t.dataset.v) * 1000; Rest.total = Math.max(Rest.total + (+t.dataset.v), 1); Rest.beeped = false; saveRest(); updateRestBar(); },
+  'rest-stop': () => { Rest.end = 0; saveRest(); updateRestBar(); },
+  'rest-iphone': () => { if (S.core.restAlert.mode !== 'shortcut') return restAlertSheet(); const left = Math.round((Rest.end - Date.now()) / 1000); if (left > 2) launchRestShortcut(left); else toast('Le repos est déjà terminé.'); },
+  'ra-open': () => restAlertSheet(),
+  'ra-mode': t => { S.core.restAlert.mode = t.dataset.v; touchCore(); if (t.closest('.sheet')) restAlertSheet(); else { const y = window.scrollY; render(); window.scrollTo(0, y); } },
+  'ra-test': () => { touchCore(); Store.flushLocal(); launchRestShortcut(10); },
   'wk-finish': () => finishSheet(),
   'wk-save': () => saveWorkout(),
   'wk-cancel': () => confirmSheet('Abandonner la séance ?', 'Les séries saisies seront perdues.', 'Abandonner', () => { S.core.active = null; Rest.end = 0; touchCore(); go('entrainement', 'semaine'); }, { danger: true }),
@@ -3552,13 +3695,13 @@ window.addEventListener('pagehide', () => Store.flushLocal());
 /* ---------- Démarrage ---------- */
 function boot() {
   Store.load();
+  restoreRest();
   const h = location.hash.slice(1); if (TABS.includes(h)) UI.tab = h;
   if (S.core.active && UI.tab === 'accueil') UI.sub.entrainement = 'seance';
   render();
   Sync.init().catch(() => Sync.set('local'));
   if (window.FOS_PWA) { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); }
 }
-boot();
 
 /* ============================================================
    FITNESS OS — Scanner de code-barres + Open Food Facts
@@ -3692,6 +3835,125 @@ A['scan-label-save'] = () => {
   const saved = saveScannedFood(f); sheetAddFood(UI.scanMeal); UI.addFood.food = saved; UI.addFood.qty = null; renderAddFood(); toast('Produit enregistré dans « Mes aliments »');
 };
 document.addEventListener('change', e => { if (e.target.id === 'scan-file' && e.target.files && e.target.files[0]) { stopScan(); decodePhoto(e.target.files[0]); } });
+
+/* ============================================================
+   FITNESS OS — Cycles de 8 semaines, semaine allégée à la demande,
+   bonus abdos (vidéo) et réglages de séance
+   ============================================================ */
+const CYCLE_WEEKS = 8;
+const PRIO_ADD = [['leg_ext'], ['preacher_curl', 'ez_curl', 'cable_curl'], ['rope_pushdown', 'bar_pushdown']];
+function dayDiff(a, b) { return Math.round((pd(a) - pd(b)) / 864e5); }
+function deloadActive() { const c = S.core.cycle; return !!(c && c.deloadUntil && c.deloadUntil >= today()); }
+function cycleInfo() {
+  const c = S.core.cycle; if (!c || !c.start) return null;
+  const week = Math.floor(dayDiff(today(), c.start) / 7) + 1;
+  return { n: c.n, week, phase: week <= 4 ? 'base' : week <= CYCLE_WEEKS ? 'volume' : 'bilan' };
+}
+function recentReadiness(days = 7) {
+  const recs = recsBetween('recovery', addDays(today(), -(days - 1)), today()).map(r => readiness(r)).filter(Boolean);
+  if (recs.length < 3) return null;
+  return { avg: Math.round(avg(recs, r => r.score)), low: recs.filter(r => r.score < 45).length, n: recs.length };
+}
+function deloadSignal() {
+  const recs = allRecs('recovery').slice(-5).map(r => readiness(r)).filter(Boolean);
+  return recs.length >= 4 && recs.filter(r => r.score < 45).length >= 3;
+}
+function volumeCandidates() {
+  const out = [];
+  for (const group of PRIO_ADD) {
+    for (const id of group) {
+      const tp = S.core.program.find(t => !t.optional && t.ex.some(e => e.id === id && exInfo(id).sh !== 'red'));
+      if (tp) { out.push({ tpl: tp.id, exId: id }); break; }
+    }
+  }
+  return out;
+}
+function stagnating() {
+  const c = S.core.cycle, out = [];
+  for (const tp of S.core.program) {
+    if (tp.optional) continue;
+    for (const e of tp.ex) {
+      const h = exHistory(e.id).filter(x => x.date >= c.start && x.best);
+      if (h.length < 4) continue;
+      const first = Math.max(...h.slice(0, 2).map(x => x.best)), last = Math.max(...h.slice(-2).map(x => x.best));
+      if (last <= first * 1.01) {
+        const used = new Set(S.core.program.flatMap(t => t.ex.map(x => x.id)));
+        const alt = (exInfo(e.id).alts || []).find(a => exInfo(a).sh !== 'red' && !used.has(a));
+        out.push({ tpl: tp.id, exId: e.id, alt });
+      }
+    }
+  }
+  return out;
+}
+function cycleCard() {
+  const ci = cycleInfo(); if (!ci) return '';
+  const c = S.core.cycle;
+  const segs = Array.from({ length: CYCLE_WEEKS }, (_, i) => `<span class="cy-seg ${i < 4 ? 'b' : 'v'} ${i + 1 < ci.week ? 'done' : i + 1 === ci.week ? 'now' : ''}"></span>`).join('');
+  const label = ci.phase === 'base' ? 'Base : double progression sur les charges et les répétitions.' : ci.phase === 'volume' ? 'Volume : si ta récupération suit, +1 série sur quelques exercices prioritaires.' : 'Fin du cycle : fais le bilan avant d’en commencer un nouveau.';
+  let html = `<div class="card"><div class="card-head"><div><h3>Cycle ${c.n} · semaine ${Math.min(ci.week, CYCLE_WEEKS)}/${CYCLE_WEEKS}</h3><div class="small muted" style="margin-top:3px">${label}</div></div>${TAGS.coach}</div><div class="cy-bar">${segs}</div>`;
+  if (deloadActive()) html += alertBox('info', `<b>Semaine allégée en cours</b> jusqu’au ${fdate(c.deloadUntil)} : environ un tiers de séries en moins et 1 répétition de plus en réserve. <a href="#" data-a="cy-deload-stop">Arrêter</a>`);
+  else if (deloadSignal()) html += alertBox('warn', `<b>Fatigue qui s’accumule :</b> 3 des 5 derniers check-ins sont faibles. Une semaine allégée peut t’aider à repartir. <div class="row" style="margin-top:8px;gap:8px"><button class="btn sm primary" data-a="cy-deload">Alléger 7 jours</button></div>`);
+  if (ci.phase === 'volume' && !c.proposed) {
+    const rr = recentReadiness(), pain = maxPainSince(14), cand = volumeCandidates();
+    if (rr && rr.avg >= 70 && !rr.low && pain < 3 && cand.length) html += alertBox('ok', `<b>Ta récupération est bonne</b> (${rr.avg}/100 en moyenne sur 7 jours) et ton épaule est calme. Proposition : +1 série sur ${cand.map(x => `<b>${esc(exInfo(x.exId).name)}</b> (${x.tpl})`).join(', ')}. <div class="row" style="margin-top:8px;gap:8px"><button class="btn sm primary" data-a="cy-add">Ajouter</button><button class="btn sm ghost" data-a="cy-skip">Pas ce cycle</button></div>`);
+    else if (!rr) html += `<div class="small muted" style="margin-top:8px">Fais au moins 3 check-ins de récupération cette semaine : l’app pourra te proposer d’ajouter du volume.</div>`;
+  }
+  if ((c.added || []).length) html += `<div class="small muted" style="margin-top:8px">Séries ajoutées ce cycle : ${c.added.map(x => esc(exInfo(x.exId).name)).join(', ')}.</div>`;
+  if (ci.phase === 'bilan') {
+    const st = stagnating();
+    html += `<div class="divider"></div><h4 style="margin:0 0 6px">Bilan du cycle ${c.n}</h4>`;
+    html += st.length ? `<div class="small text2" style="margin-bottom:6px">Exercices qui stagnent depuis le début du cycle :</div><div class="list">${st.map(x => `<div class="li"><div class="main"><div class="title">${esc(exInfo(x.exId).name)} <span class="muted">(${x.tpl})</span></div><div class="sub">${x.alt ? 'Remplaçant proposé : ' + esc(exInfo(x.alt).name) : 'Pas de remplaçant compatible : garde-le et vise +1 rep.'}</div></div>${x.alt ? `<button class="btn sm" data-a="cy-swap" data-tpl="${x.tpl}" data-id="${x.exId}" data-alt="${x.alt}">Remplacer</button>` : ''}</div>`).join('')}</div>` : `<div class="small text2">Aucun exercice ne stagne : garde les mêmes, ils marchent.</div>`;
+    html += `<div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn sm primary" data-a="cy-new" data-keep="1">Nouveau cycle (garder le volume)</button>${(c.added || []).length ? `<button class="btn sm" data-a="cy-new" data-keep="0">Nouveau cycle (volume de base)</button>` : ''}</div>`;
+  }
+  return html + '</div>';
+}
+/* ---------- Bonus abdos : vidéo 1×/semaine ---------- */
+function bonusDoneThisWeek() { const ws = weekStart(today()); return (S.core.bonusAbs.log || []).filter(d => d >= ws && d <= addDays(ws, 6)); }
+function bonusCard() {
+  const b = S.core.bonusAbs; if (!b || !b.on) return '';
+  const done = bonusDoneThisWeek();
+  return `<div class="card"><div class="card-head"><div><h3>Bonus abdos · 1×/semaine</h3><div class="muted small" style="margin-top:3px">${esc(b.title)} · idéalement lundi (jour sans séance)</div></div>${done.length ? `<span class="chip green">Fait ✓ ${DOW[isoDow(done[done.length - 1])]}</span>` : ''}</div>
+    <div class="small text2">En plus des abdos lestés du programme. Si un exercice en appui sur les mains réveille ton épaule, saute-le.</div>
+    <div class="row wrap" style="margin-top:10px;gap:8px"><a class="btn sm" href="${esc(b.url)}" target="_blank" rel="noopener">${IC.play} Ouvrir la vidéo</a>${done.length ? `<button class="btn sm ghost" data-a="bonus-undo">Annuler</button>` : `<button class="btn sm primary" data-a="bonus-done">C’est fait</button>`}</div></div>`;
+}
+/* ---------- Réglages : onglet Séance ---------- */
+function viewSessionSettings() {
+  const b = S.core.bonusAbs;
+  let html = `<div class="card"><h3>Repos quand tu quittes l’appli</h3><div style="margin-top:10px">${restAlertBody(S.core.restAlert)}</div></div>`;
+  html += `<div class="card"><h3>Bonus abdos</h3><label class="row small" style="gap:8px;margin:10px 0"><input type="checkbox" data-c="bonus-on" ${b.on ? 'checked' : ''}> Afficher la vidéo bonus 1×/semaine dans Entraînement</label>
+    <div class="field"><label class="f">Lien de la vidéo</label><input type="url" data-c="bonus-url" value="${esc(b.url)}"></div></div>`;
+  const c = S.core.cycle;
+  html += `<div class="card"><h3>Cycle d’entraînement</h3><div class="small text2" style="margin:8px 0">Cycle ${c.n} en cours (depuis le ${fdate(c.start)}). Les cycles durent 8 semaines : 4 de base, puis 4 où l’app peut te proposer un peu plus de volume.</div><button class="btn sm" data-a="cy-new" data-keep="1">Recommencer un cycle cette semaine</button></div>`;
+  return { html };
+}
+Object.assign(A, {
+  'cy-add': () => { const c = S.core.cycle; for (const x of volumeCandidates()) { const e = tplById(x.tpl).ex.find(e => e.id === x.exId); if (e) { e.sets += 1; c.added.push(x); } } c.proposed = true; touchCore(); render(); toast('+1 série ajoutée sur ces exercices pour la fin du cycle.'); },
+  'cy-skip': () => { S.core.cycle.proposed = 'declined'; touchCore(); render(); },
+  'cy-deload': () => { S.core.cycle.deloadUntil = addDays(today(), 6); touchCore(); render(); toast('Semaine allégée activée pour 7 jours.'); },
+  'cy-deload-stop': () => { S.core.cycle.deloadUntil = null; touchCore(); render(); },
+  'cy-swap': t => { const tp = tplById(t.dataset.tpl); const e = tp && tp.ex.find(x => x.id === t.dataset.id); if (e) { e.id = t.dataset.alt; touchCore(); render(); toast(`${exInfo(t.dataset.alt).name} remplace ${exInfo(t.dataset.id).name}.`); } },
+  'cy-new': t => {
+    const c = S.core.cycle;
+    if (t.dataset.keep === '0') for (const x of c.added || []) { const tp = tplById(x.tpl); const e = tp && tp.ex.find(e => e.id === x.exId); if (e && e.sets > 1) e.sets -= 1; }
+    S.core.cycle = { n: (c.n || 1) + 1, start: weekStart(today()), added: [], proposed: false, deloadUntil: null };
+    touchCore(); render(); toast(`Cycle ${S.core.cycle.n} lancé.`);
+  },
+  'bonus-done': () => { const b = S.core.bonusAbs; b.log = (b.log || []).filter(d => d >= addDays(today(), -120)); b.log.push(today()); touchCore(); render(); toast('Bonus abdos noté ✓'); },
+  'bonus-undo': () => { const ws = weekStart(today()); const b = S.core.bonusAbs; const mine = bonusDoneThisWeek(); const last = mine[mine.length - 1]; const i = b.log.lastIndexOf(last); if (i >= 0) b.log.splice(i, 1); touchCore(); render(); },
+});
+document.addEventListener('input', e => {
+  const t = e.target; const c = t.dataset && t.dataset.c; if (!c) return;
+  if (c === 'ra-name') { S.core.restAlert.name = t.value.trim() || 'Repos Fitness'; touchCore(); }
+  else if (c === 'bonus-url') { S.core.bonusAbs.url = t.value.trim(); touchCore(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; const c = t.dataset && t.dataset.c; if (!c) return;
+  if (c === 'ra-auto') { S.core.restAlert.auto = t.checked; touchCore(); }
+  else if (c === 'bonus-on') { S.core.bonusAbs.on = t.checked; touchCore(); }
+});
+
+/* Démarrage (après le chargement de tous les modules) */
+boot();
 
 </script>
 </body>
